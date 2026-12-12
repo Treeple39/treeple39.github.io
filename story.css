@@ -50,4 +50,3 @@ body.story {background:#050a18;color:#fff;min-height:100svh}
 .story-actions a::after {
   content:"";position:absolute;z-index:-1;inset:-8% 26% -12% 2%;background:#304bffd9;clip-path:polygon(0 0,100% 8%,60% 100%);
 }
-
