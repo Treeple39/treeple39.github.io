@@ -31,6 +31,10 @@ function setupSceneTransitions(reducedMotion) {
     const changesPage = previous?.origin === location.origin &&
       (previous.pathname !== location.pathname || previous.search !== location.search);
     if (!changesPage || reducedMotion.matches || !transition.types) {
+      // An intentional skip rejects ready even though navigation succeeded.
+      transition.ready.catch(error => {
+        if (error.name !== "AbortError") throw error;
+      });
       transition.skipTransition();
       return;
     }

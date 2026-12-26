@@ -1,0 +1,16 @@
+Tree H80 menu portrait
+
+The hair, accessories and clothing are adapted from Tree-H80-Web.glb,
+supplied by Treeple for the portfolio. The web version uses an upper-body
+crop, merged meshes, a reduced torso rig with remapped clothing weights,
+fitted spectacles, a resized headset and custom earcup UVs.
+This notice grants no additional rights to the H80 design or model.
+
+The fitted face, eyelids, eye joints and related textures are adapted from
+Sakurada Fumiriya (桜田 史利矢), VRoid Project / pixiv Inc., 2018.
+The CC0 1.0 dedication applies to those source components only.
+https://vroid.pixiv.help/hc/en-us/articles/360014788554-Sakurada-Fumiriya
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The web renderer adds the earcup engraving, shading, gaze and idle motion.
+The two WebP stills were rendered from this same composite GLB.

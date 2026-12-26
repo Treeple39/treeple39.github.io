@@ -1,4 +1,5 @@
 import * as THREE from "./assets/vendor/three.module.min.js";
+import { waterRamp, waterColours } from "./water-ramp.js";
 
 export function drawSea(canvas, reducedMotion) {
   const renderer = new THREE.WebGLRenderer({
@@ -6,7 +7,7 @@ export function drawSea(canvas, reducedMotion) {
   });
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
-  const uniforms = { time: { value: 0 }, aspect: { value: 1 } };
+  const uniforms = { time: { value: 0 }, aspect: { value: 1 }, seaColours: waterColours() };
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: `
@@ -16,6 +17,7 @@ export function drawSea(canvas, reducedMotion) {
     fragmentShader: `
       varying vec2 st;
       uniform float time, aspect;
+      ${waterRamp}
       float wave(vec2 p){
         p += .65*vec2(sin(p.y*1.3+time),cos(p.x*.8-time*.7));
         return sin(p.x+p.y*.8)+.58*sin(p.y*1.7-p.x*.6)+.32*cos(p.x*2.3+p.y*.45);
@@ -31,22 +33,25 @@ export function drawSea(canvas, reducedMotion) {
       }
       void main(){
         float depth=1.-st.y;
-        float x=(st.x-.5)*aspect;
-        float horizon=.245+.005*sin(x*2.);
-        float perspective=horizon/max(.055,horizon-depth);
-        vec2 surface=vec2(x*2.1,2.8)*perspective;
-        surface+=vec2(time*.19,time*.10);
-        surface.y+=.48*wave(surface*.60);
-        float crest=.80*field(surface)+.20*field(surface*2.4);
-        float roof=1.-smoothstep(.12,horizon,depth);
-        vec3 water=mix(vec3(.09,.75,.95),vec3(.027,.064,.49),pow(depth,.72));
-        float shafts=wave(vec2((x+depth*.24)*8.,time*.24));
-        water+=vec3(.014,.11,.14)*smoothstep(.1,1.45,shafts)*exp(-depth*2.4);
-        water=mix(water,vec3(.23,.78,.99),.42*(1.-smoothstep(.12,.60,depth)));
-        float softness=.032+.035*smoothstep(.12,.40,depth);
-        float reflection=smoothstep(.48-softness,.48+softness,crest);
-        water=mix(water,vec3(.33,.96,.98),roof*reflection*.72);
-        water+=vec3(.035,.035,.012)*roof*smoothstep(.60,.84,crest);
+        vec3 water=waterAt(depth);
+        float x=(st.x-.745)*min(aspect,2.);
+        if (depth < .62) {
+          float shafts=wave(vec2((x+depth*.24)*8.,time*.24));
+          water+=seaColours[0]*.075*smoothstep(.1,1.6,shafts)*(1.-smoothstep(.08,.62,depth));
+        }
+        if (depth < .26) {
+          // The reflection narrows and breaks into short glints near the horizon.
+          float perspective=1./(1.-depth*2.91);
+          vec2 p=vec2(x*5.4,3.3)*perspective + vec2(time*.43,time*.21);
+          p.y+=.39*wave(p*.72);
+          p.x+=.25*wave(p.yx*.68+1.8);
+          float crest=.64*field(p)+.25*field(p*2.72)+.11*field(p*5.7);
+          float beam=1.-smoothstep(.085,.46,abs(x)*perspective);
+          float roof=1.-smoothstep(.195,.26,depth);
+          float level=.61-.18*beam+.05*smoothstep(.11,.25,depth);
+          float reflection=smoothstep(level-.026,level+.026,crest);
+          water=mix(water,mix(seaColours[0],vec3(1.),.52),roof*reflection*(.32+.56*beam));
+        }
         gl_FragColor=vec4(water,1.);
       }
     `
@@ -57,8 +62,8 @@ export function drawSea(canvas, reducedMotion) {
   let last = 0;
   function paint(now) {
     const elapsed = now - last;
-    if (elapsed >= 40) {
-      uniforms.time.value += Math.min(elapsed, 80) * .00035;
+    if (elapsed >= 1000 / 30 - 1) {
+      uniforms.time.value += Math.min(elapsed, 80) * .00058;
       renderer.render(scene, camera);
       last = now;
     }

@@ -5,8 +5,6 @@ html:has(#page[hidden]), body:has(#page[hidden]) {
   overscroll-behavior: none;
 }
 
-body:has(#page[hidden]) header { border-bottom: 0; }
-
 .mast {
   height: clamp(55px, 5vw, 85px);
   width: fit-content;
@@ -16,9 +14,9 @@ body:has(#page[hidden]) header { border-bottom: 0; }
 .identity-card {
   position: absolute;
   z-index: 1;
-  left: calc(8.8vw - (100vw - 100%) / 2);
+  left: calc(2.6vw - (100vw - 100%) / 2);
   top: calc(5.2svh - 85px);
-  width: clamp(150px, 13.3vw, 360px);
+  width: clamp(128px, 12vw, 360px);
   aspect-ratio: 2.56;
   display: flex;
   flex-direction: column;
@@ -26,7 +24,7 @@ body:has(#page[hidden]) header { border-bottom: 0; }
   padding-inline: clamp(8px, .75vw, 20px);
   container-type: inline-size;
   background: #fff;
-  color: #101010;
+  color: #071612;
   border: 1.5px solid currentColor;
 }
 
@@ -52,6 +50,11 @@ body:has(#page[hidden]) header { border-bottom: 0; }
   pointer-events: none;
 }
 
+@media (min-width: 701px) {
+  /* Offset the centre of the menu, including the animated selection mask. */
+  #projects .layout { translate: var(--menu-offset, clamp(8vw, 33svh - 11vw, 15vw)) 0; }
+}
+
 #projects .layout > section {
   width: min(92vw, 850px);
   min-height: 0;
@@ -69,7 +72,7 @@ body:has(#page[hidden]) header { border-bottom: 0; }
 }
 
 #list button {
-  --ink: #96fafd;
+  --ink: var(--mint);
   position: relative;
   isolation: isolate;
   pointer-events: auto;
@@ -89,15 +92,15 @@ body:has(#page[hidden]) header { border-bottom: 0; }
   -webkit-text-stroke: .022em currentColor;
 }
 
-#list button:nth-child(3n+2) { --ink: #5fccfa; }
-#list button:nth-child(3n) { --ink: #92e6fa; }
-#list button:nth-child(4) { --ink: #56b8ee; }
-#list button:hover:not([aria-pressed=true]) { color: #82f4ff; }
+#list button:nth-child(3n+2) { --ink: var(--jade); }
+#list button:nth-child(3n) { --ink: #9ffff0; }
+#list button:nth-child(4) { --ink: #36d9c8; }
+#list button:hover:not([aria-pressed=true]) { color: var(--mint); }
 
 #list button[aria-pressed=true] {
   --wing: .28em;
   --wing-height: .29em;
-  color: #060811;
+  color: #020d09;
   z-index: 1;
 }
 
@@ -125,11 +128,12 @@ body:has(#page[hidden]) header { border-bottom: 0; }
 
 @media (max-width: 700px) {
   .mast { margin-bottom: 12px; }
+  #projects .layout { translate: 9vw 0; }
   .identity-card { top: calc(5.2svh - 72px); }
   #list button {
     --row-pad: 12px;
     padding: 2px var(--row-pad);
-    font-size: clamp(20px, min(7vw, 6svh), 42px);
+    font-size: clamp(18px, min(6.6vw, 6svh), 42px);
     line-height: 1;
     transform-origin: left center;
     transform: skewX(-8deg);
@@ -138,7 +142,17 @@ body:has(#page[hidden]) header { border-bottom: 0; }
   #list button:nth-child(even) { margin-inline-start: 4vw; }
 }
 
+/* In portrait the head turns beneath the list. Leave space for the last
+   selection at the peak of its 1.18× punch, including tablet screens. */
+@media (min-width: 701px) and (max-aspect-ratio: 9/10) {
+  #projects .layout { translate: 13vw -7svh; }
+}
+@media (max-width: 700px) and (max-aspect-ratio: 4/5) {
+  #projects .layout { translate: 9vw -5svh; }
+}
+
 .ink-base, .ink-red { filter: var(--ink-filter, none); }
+#list button:not([aria-pressed=true]) .ink-base { text-shadow: 0 .035em .05em #00332195; }
 .ink-red { display: block; font: inherit; color: inherit; }
 .ink-mask { display: none; }
 
@@ -152,12 +166,12 @@ body:has(#page[hidden]) header { border-bottom: 0; }
   align-items: center;
   padding-inline: calc(var(--wing) + var(--row-pad, 0px));
   background: white;
-  color: #ea3323;
+  color: var(--shard-hot);
 }
 
-/* Offset the pink mask, then undo its transform on the text inside. */
+/* Offset the lower mask, then undo its transform on the text inside. */
 #list button[aria-pressed=true] .ink-pink {
-  background: #ec67c0;
+  background: var(--shard-deep);
   transform: translate(.055em, .10em) rotate(1.8deg);
 }
 
@@ -171,15 +185,17 @@ body:has(#page[hidden]) header { border-bottom: 0; }
 }
 
 @keyframes ink-punch {
-  0% { transform: scale(.95); }
-  18%, 48% { transform: scale(1.18); }
-  78%, 100% { transform: scale(1); }
+  0% { transform: scale(.98); }
+  20%, 60% { transform: scale(1.18); }
+  80% { transform: scale(1.035); }
+  100% { transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   #list button[aria-pressed=true] .ink-base,
   #list button[aria-pressed=true] .ink-red {
-    animation: ink-punch 150ms ease-out both;
+    /* Five 60 Hz intervals, with the peak spanning frames 1–3. */
+    animation: ink-punch 83.333ms ease-out both;
     transform-origin: 50% 55%;
   }
 }

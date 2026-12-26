@@ -3,15 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#012937">
   <title>Treeple · Game Client Development</title>
+  <link rel="icon" href="assets/earpiece.svg" type="image/svg+xml">
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="menu.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="story.css">
+  <link rel="stylesheet" href="about.css">
   <script defer src="content.js"></script>
   <script defer src="transitions.js"></script>
   <script defer src="ink.js"></script>
   <script defer src="menu.js"></script>
+  <script defer src="portrait.js"></script>
   <script defer src="story.js"></script>
   <script defer blocking="render" src="app.js"></script>
 </head>
@@ -23,8 +27,9 @@
     <canvas id="sea"></canvas>
     <div class="paper"><span>TREEPLE</span><i>WORKS</i></div>
     <div class="water-shards">
-      <i></i><i><b></b></i><i></i><i><b></b></i><i></i>
+      <i><b></b></i><i><b></b></i><i></i><i><b></b></i><i></i>
       <i><b></b></i><i></i><i><b></b></i><i></i>
+      <i></i><i><b></b></i><i></i>
     </div>
   </div>
   <header>
@@ -67,8 +72,18 @@
     <footer class="story-actions"></footer>
   </template>
   <template id="about-view">
-    <h1>About Treeple</h1>
-    <p>My path into game development began with architecture. I have programmed five games and am currently building an Unreal Engine prototype and TreeAgent.</p>
+    <h1><span>About</span> Treeple</h1>
+    <p class="role">Game Client Developer</p>
+    <p class="bio">I started in architecture and went on to program five games. I’m now building an <a href="?project=ue-endfield-prototype">Unreal Engine prototype</a> and <a href="?project=treeagent">TreeAgent</a>, a game development tool.</p>
+    <section class="references" aria-labelledby="references-title">
+      <h2 id="references-title">Visual references</h2>
+      <dl>
+        <dt>Persona 3 Reload <span>(P3R)</span></dt>
+        <dd>Its UI inspired this site’s tilted menus, dialogue panels and wave transitions.</dd>
+        <dt>Arknights: Endfield</dt>
+        <dd>Its character lighting and shadows guided my Unreal Engine study.</dd>
+      </dl>
+    </section>
   </template>
 </body>
 </html>

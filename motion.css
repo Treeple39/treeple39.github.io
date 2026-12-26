@@ -1,8 +1,8 @@
-.water-stage {position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;background:linear-gradient(170deg,#67f4ff -7%,#1974d8 34%,#123aae 68%,#111a81)}
+.water-stage {position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;background:var(--sea-gradient)}
 .water-stage {--split:33.333%;--edge:2.5vw}
-.paper {position:absolute;inset:0 auto 0 0;width:calc(var(--split) + var(--edge));background:#f4fbff;clip-path:polygon(0 0,100% 0,92% 28%,98% 44%,86% 74%,94% 100%,0 100%);overflow:hidden}
-.paper span,.paper i {position:absolute;writing-mode:vertical-rl;font:1000 clamp(110px,15vw,240px)/.76 Impact,system-ui,sans-serif;letter-spacing:-.09em;transform:rotate(13deg);color:#10111c;left:-10%;bottom:-10%}
-.paper i {color:#939ba6;left:22%;bottom:68%;font-size:12vw}
+.paper {position:absolute;inset:0 auto 0 0;width:calc(var(--split) + var(--edge));background:#f5fff9;clip-path:polygon(0 0,100% 0,92% 28%,98% 44%,86% 74%,94% 100%,0 100%);overflow:hidden}
+.paper span,.paper i {position:absolute;writing-mode:vertical-rl;font:1000 clamp(110px,15vw,240px)/.76 Impact,system-ui,sans-serif;letter-spacing:-.09em;transform:rotate(13deg);color:#070f0d;left:-10%;bottom:-10%}
+.paper i {color:#8a9792;left:22%;bottom:68%;font-size:12vw}
 #sea {position:absolute;inset:0;width:100%;height:100%}
 .water-stage:has(#sea)::before {
   content:"";position:absolute;z-index:1;inset:0 0 0 calc(var(--split) - var(--edge));
@@ -11,19 +11,51 @@
   mix-blend-mode:screen;opacity:.44;
 }
 .water-stage .paper {z-index:2}
-.water-shards {position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.63}
+.water-stage:has(#portrait)::before {
+  mix-blend-mode:soft-light;
+  opacity:.53;
+  mask-image:linear-gradient(90deg,transparent,#000 25%),linear-gradient(transparent,#000 33%,#000 60%,transparent 99%);
+  mask-composite:intersect;
+}
+.water-stage:has(#portrait:not([hidden])) .paper {
+  clip-path:polygon(0 0,86% 0,68% 48%,74% 76%,60% 100%,0 100%);
+  background:#fff;
+}
+.water-stage:has(#portrait:not([hidden])) .paper i {
+  left:-9%;bottom:74%;font-size:min(19.5vw,35vh);color:#858887;
+}
+.water-stage:has(#portrait:not([hidden])) .paper span {
+  top:26%;bottom:auto;left:-5%;color:#020504;
+  font-size:min(20vw,38vh);line-height:.84;
+  transform:rotate(7deg);transform-origin:top right;
+}
+#portrait {position:absolute;inset:0;z-index:3}
+#portrait canvas, #portrait img {position:absolute;left:0;top:0;display:block}
+#portrait img {transform-origin:50% 68.75%;object-fit:fill}
+@media(max-aspect-ratio:1/1), (max-width:700px) {
+  .water-stage:has(#portrait:not([hidden])) .paper {
+    clip-path:polygon(0 0,83% 0,56% 44%,52% 67%,73% 100%,0 100%);
+  }
+  .water-stage:has(#portrait:not([hidden])) .paper i {left:0}
+  .water-stage:has(#portrait:not([hidden])) .paper span {
+    font-size:clamp(124px,25vw,235px);top:28%;transform:rotate(5deg);
+  }
+}
+
+/* Shards in the ink, beside the hair and just below the surface. */
+.water-shards {
+  position:absolute;inset:0;z-index:4;pointer-events:none;
+  --glass:linear-gradient(156deg,#ff97ba 4%,var(--shard-hot) 45%,var(--shard-deep) 94%);
+  --frost:linear-gradient(128deg,#fbd8ff,#86ffce);
+}
 .water-shards i {
-  position:absolute;left:27%;top:72%;width:clamp(24px,3.8vw,72px);
-  aspect-ratio:1;transform:rotate(-13deg);--cycle:3.8s;--phase:-.5s;
+  position:absolute;width:clamp(18px,2.5vw,62px);aspect-ratio:1;
+  --cycle:3.8s;--phase:-.5s;
   animation:shard-drift var(--cycle) ease-in-out var(--phase) infinite alternate;
 }
-.water-shards i:nth-child(2) {left:37%;top:27%;width:clamp(14px,2.1vw,38px);transform:rotate(18deg);opacity:.78}
-.water-shards i:nth-child(3) {left:6%;top:92%;width:clamp(15px,2.4vw,45px);transform:rotate(-37deg);opacity:.7}
-.water-shards i:nth-child(2) {--cycle:3.1s;--phase:-2.4s}
-.water-shards i:nth-child(3) {--cycle:4.4s;--phase:-3s}
 .water-shards i::before,.water-shards i::after,.water-shards b {
   content:"";position:absolute;inset:0;
-  background:linear-gradient(160deg,#ff428e 4%,#ee1d9a 42%,#ae37b4 73%,#6941c7);
+  background:var(--glass);
 }
 .water-shards i::before {clip-path:polygon(14% 91%,32% 45%,74% 18%,65% 94%)}
 .water-shards b {clip-path:polygon(2% 8%,43% 40%,29% 57%);--dx:-17%;--dy:-11%;--turn:-21deg}
@@ -32,25 +64,48 @@
   transform-origin:50% 45%;
   animation:shard-unfold var(--cycle) ease-in-out var(--phase) infinite alternate;
 }
-@keyframes shard-drift {from{translate:0 0;rotate:-3deg}to{translate:13% -23%;rotate:6deg}}
-.water-shards i:nth-child(4){left:51%;top:7%;width:clamp(16px,3vw,54px);--phase:-1.8s;transform:rotate(70deg);opacity:.48}
-.water-shards i:nth-child(5){left:12%;top:48%;width:clamp(10px,1.4vw,28px);--cycle:5s;transform:rotate(-72deg);opacity:.65}
-.water-shards i:nth-child(6){left:28%;top:85%;width:1.45vw;--phase:-2.9s;transform:rotate(110deg)}
-.water-shards i:nth-child(7){left:7%;top:46%;width:2.1vw;--cycle:5.6s;transform:rotate(-9deg)}
-.water-shards i:nth-child(8){left:44%;top:14%;width:clamp(19px,3vw,60px);--phase:-1.2s;--cycle:5.3s;transform:rotate(-28deg);opacity:.46}
-.water-shards i:nth-child(8)::before,.water-shards i:nth-child(8)::after,.water-shards i:nth-child(8) b {background:linear-gradient(125deg,#edcfff,#7ebbe9)}
-.water-shards i:nth-child(9){left:16%;top:93%;width:clamp(15px,2.7vw,50px);--phase:-3.2s;--cycle:4.8s;transform:rotate(34deg);opacity:.58}
-.water-shards i:nth-child(9)::before,.water-shards i:nth-child(9)::after {background:linear-gradient(150deg,#bd42c9,#593bbb)}
 .water-shards i:nth-child(3n)::before {clip-path:polygon(7% 87%,28% 16%,61% 43%)}
 .water-shards i:nth-child(3n)::after {clip-path:polygon(65% 12%,99% 27%,80% 70%,56% 58%)}
 .water-shards i:nth-child(3n+1)::before {clip-path:polygon(12% 67%,50% 10%,64% 54%,38% 90%)}
 .water-shards i:nth-child(even)::after {clip-path:polygon(68% 40%,94% 21%,79% 88%)}
-.water-shards i:nth-child(4)::before,.water-shards i:nth-child(4)::after,.water-shards i:nth-child(4) b {background:linear-gradient(140deg,#b8ffff,#007bbf)}
-.water-shards i:nth-child(7)::before,.water-shards i:nth-child(7)::after {background:linear-gradient(135deg,#d8d2fb,#91d6ff)}
+.water-shards i:first-child {
+  left:calc(var(--head-x,24vw) + .073 * var(--head-size,70vh));
+  top:calc(var(--head-y,67vh) - .048 * var(--head-size,70vh));
+  width:clamp(24px,calc(.082 * var(--head-size,70vh)),122px);
+  transform:rotate(-11deg);opacity:.95;
+}
+.water-shards i:first-child::before {clip-path:polygon(6% 88%,35% 42%,78% 14%,61% 96%)}
+.water-shards i:first-child::after {clip-path:polygon(91% 0,100% 18%,94% 67%,76% 25%)}
+.water-shards i:nth-child(2) {left:37%;top:27%;width:clamp(23px,3.25vw,82px);--cycle:3.1s;--phase:-2.4s;transform:rotate(18deg);opacity:.74}
+.water-shards i:nth-child(3) {left:5%;top:91%;width:clamp(21px,4vw,98px);--cycle:4.4s;--phase:-3s;transform:rotate(-37deg);opacity:.64}
+.water-shards i:nth-child(4) {left:51%;top:7%;width:clamp(16px,3vw,64px);--phase:-1.8s;transform:rotate(70deg);opacity:.48;--glass:linear-gradient(140deg,#c7ffe6,#00a46d)}
+.water-shards i:nth-child(5) {left:11%;top:49%;width:clamp(12px,1.8vw,52px);--cycle:5s;transform:rotate(-55deg);opacity:.84}
+.water-shards i:nth-child(6) {left:35%;top:86%;width:clamp(16px,2.4vw,72px);--phase:-2.9s;transform:rotate(110deg);opacity:.62}
+.water-shards i:nth-child(7) {left:4%;top:58%;--cycle:5.6s;transform:rotate(-9deg);opacity:.78}
+.water-shards i:nth-child(8) {left:44%;top:14%;width:clamp(19px,3vw,78px);--phase:-1.2s;--cycle:5.3s;transform:rotate(-28deg);opacity:.46;--glass:var(--frost)}
+.water-shards i:nth-child(9) {left:13%;top:94%;--phase:-3.2s;--cycle:4.8s;transform:rotate(34deg);opacity:.53}
+.water-shards i:nth-child(10) {left:19%;top:30%;--phase:-1.3s;--cycle:4.2s;transform:rotate(67deg);opacity:.2}
+.water-shards i:nth-child(11) {left:3%;top:71%;--phase:-2.2s;--cycle:5.9s;transform:rotate(-24deg);opacity:.4;--glass:var(--frost)}
+.water-shards i:nth-child(12) {left:74%;top:23%;width:clamp(14px,1.7vw,48px);--phase:-3.1s;--cycle:4.1s;transform:rotate(14deg);opacity:.32;--glass:var(--frost)}
+@keyframes shard-drift {from{translate:0 0;rotate:-3deg}to{translate:13% -23%;rotate:6deg}}
 @keyframes shard-unfold {0%,12%{transform:translate(0,0) rotate(0)}85%,100%{transform:translate(var(--dx),var(--dy)) rotate(var(--turn))}}
 @media(prefers-reduced-motion:reduce){.water-shards i,.water-shards b,.water-shards i::after{animation:none}}
+@media(max-aspect-ratio: 3/2){
+  .water-shards i:first-child {top:calc(var(--head-y,67vh) - .1 * var(--head-size,70vh))}
+  .water-shards i:nth-child(6) {left:43%;top:92%}
+  .water-shards i:nth-child(9) {left:2%;top:83%}
+}
 @media(max-width:700px){
   .water-stage:has(#sea)::before {opacity:.31}
+  .water-shards i:nth-child(2) {left:27%;top:22%}
+  .water-shards i:nth-child(6) {left:52%;top:94%}
+  .water-shards i:nth-child(9) {left:5%;top:76%}
+}
+@media(max-aspect-ratio: 3/4){
+  .water-shards i:first-child {
+    left:calc(var(--head-x,24vw) - .085 * var(--head-size,70vh));
+    top:calc(var(--head-y,67vh) - .14 * var(--head-size,70vh));
+  }
 }
 
 /* Composite two expanding shapes over the outgoing snapshot. */
@@ -59,9 +114,9 @@
 .transition-wash {
   position: fixed;
   inset: 0;
-  background: #0738ce;
+  background: var(--wash);
   pointer-events: none;
-  view-transition-name: blue-wash;
+  view-transition-name: water-wash;
 }
 html:active-view-transition-type(open-project)::view-transition-group(*) { animation: none; }
 html:active-view-transition-type(open-project)::view-transition-old(root),
@@ -70,7 +125,7 @@ html:active-view-transition-type(open-project)::view-transition-new(*) {
   mix-blend-mode: normal;
 }
 html:active-view-transition-type(open-project)::view-transition-group(root) { z-index: 0; }
-html:active-view-transition-type(open-project)::view-transition-group(blue-wash) {
+html:active-view-transition-type(open-project)::view-transition-group(water-wash) {
   z-index: 1;
   mix-blend-mode: multiply;
   animation: wash-menu 510ms linear both;

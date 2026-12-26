@@ -59,4 +59,5 @@ function renderMenu(projects, reducedMotion) {
   });
   // The previous document can be restored from the back-forward cache.
   window.addEventListener("pageshow", () => { entering = false; });
+  return () => selected / Math.max(1, buttons.length - 1);
 }

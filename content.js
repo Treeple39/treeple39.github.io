@@ -1,6 +1,35 @@
 // 这是站点唯一需要频繁编辑的内容文件。换成真实经历后，界面会自动更新。
 // 可选 images: ["图片路径", ...]；portrait: "透明立绘路径"。视频优先，随后按顺序浏览图片。
 window.PORTFOLIO = {
+  menuPortrait: {
+    src: "assets/models/tree-h80.glb",
+    poster: "assets/models/tree-h80.webp",
+    posterTall: "assets/models/tree-h80-tall.webp",
+    hideTall: ["HairJoint_LongHair"],
+    head: "Head",
+    yaw: 83,
+    pitch: -4,
+    roll: 166,
+    height: .49,
+    framing: { x: .221, below: .32 },
+    pose: { Head: [-39, -18.5, 8.6], HairJoint_SideHair: [46, 0, 0], HairJoint_LongHair: [26, 0, 0] },
+    glance: [-26, -50, 2],
+    bust: {
+      chest: "Chest", upperChest: "UpperChest", neck: "Neck",
+      left: "ShoulderL", right: "ShoulderR"
+    },
+    scales: { HairJoint_Drops: [.79, .74, .92] },
+    eyes: ["J_Adj_L_FaceEye", "J_Adj_R_FaceEye"],
+    palette: {
+      hair: "source", hairMix: .12, rim: "#00e4be", iris: "#47ffc8",
+      coat: "#a4f5d3", accent: "#ff4979",
+      shadow: "#93f7d7", line: "#003b42", ink: "#020d09"
+    },
+    materials: {
+      Headphones: "headset", Glasses: "metal", Drops: "metal", Orbit: "submerged",
+      PinsPink: "accent", PinsWhite: "hair", Studs: "ink", Belt: "ink", Jacket: "jacket"
+    }
+  },
   projects: [
     {
       id: "meeting-sunshine",
