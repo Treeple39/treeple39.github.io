@@ -1,16 +1,12 @@
 import * as THREE from "./assets/vendor/three.module.min.js";
 
-const canvas = document.querySelector("#sea");
-if (!location.search || document.body.classList.contains("story")) {
-  try { drawSea(); }
-  catch (error) { canvas.hidden = true; console.warn("Water background unavailable", error); }
-}
-
-function drawSea() {
-  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:false, powerPreference:"low-power"});
+export function drawSea(canvas, reducedMotion) {
+  const renderer = new THREE.WebGLRenderer({
+    canvas, alpha: true, antialias: false, powerPreference: "low-power"
+  });
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
-  const uniforms = {time:{value:0}, aspect:{value:1}};
+  const uniforms = { time: { value: 0 }, aspect: { value: 1 } };
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: `
@@ -55,29 +51,39 @@ function drawSea() {
       }
     `
   });
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), material));
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let frame, last=0;
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+
+  let frame;
+  let last = 0;
   function paint(now) {
-    if (now-last>=40) {
-      uniforms.time.value+=Math.min(now-last,80)*.00035;
-      renderer.render(scene,camera);
-      last=now;
+    const elapsed = now - last;
+    if (elapsed >= 40) {
+      uniforms.time.value += Math.min(elapsed, 80) * .00035;
+      renderer.render(scene, camera);
+      last = now;
     }
-    frame=requestAnimationFrame(paint);
+    frame = requestAnimationFrame(paint);
   }
+
   function refresh() {
     cancelAnimationFrame(frame);
-    if(document.hidden) return;
-    const width=canvas.clientWidth, height=canvas.clientHeight;
-    const scale=Math.min(1,1100/width);
-    renderer.setSize(Math.round(width*scale),Math.round(height*scale),false);
-    uniforms.aspect.value=width/height;
-    renderer.render(scene,camera);
-    if(!reduced.matches) frame=requestAnimationFrame(paint);
+    if (document.hidden) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const scale = Math.min(1, 1100 / width);
+    const renderWidth = Math.round(width * scale);
+    const renderHeight = Math.round(height * scale);
+    if (canvas.width !== renderWidth || canvas.height !== renderHeight) {
+      renderer.setSize(renderWidth, renderHeight, false);
+    }
+    uniforms.aspect.value = width / height;
+    renderer.render(scene, camera);
+    if (!reducedMotion.matches) frame = requestAnimationFrame(paint);
   }
-  window.addEventListener("resize",refresh);
-  document.addEventListener("visibilitychange",refresh);
-  reduced.addEventListener("change",refresh);
+
+  window.addEventListener("resize", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  reducedMotion.addEventListener("change", refresh);
   refresh();
 }

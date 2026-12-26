@@ -1,28 +1,14 @@
-function prepareSceneTransition(transition) {
-  const root = document.documentElement;
-  const wash = document.createElement("div");
-  wash.className = "transition-wash";
-  wash.setAttribute("aria-hidden", "true");
-  document.body.append(wash);
-  root.classList.add("project-arrival");
-  transition.types.add("open-project");
-  transition.finished.finally(() => {
-    wash.remove();
-    root.classList.remove("project-arrival");
-  });
-}
-
-function renderStory(project) {
+function renderStory(project, changeScene) {
   document.body.classList.add("story");
   document.querySelector("#page > a").textContent = "BACK";
   document.title = project.title + " · Treeple";
+
   const article = document.getElementById("inside");
-  article.innerHTML = `<section class="screen"><div class="footage"></div></section>
-    <div class="record-controls"><button class="next" hidden></button></div>
-    <section class="dialogue"><h1></h1><p></p></section><footer class="story-actions"></footer>`;
-  const find = selector => article.querySelector(selector);
-  find("h1").textContent = project.title;
-  find(".dialogue p").textContent = project.description;
+  const template = document.getElementById("story-view");
+  article.replaceChildren(template.content.cloneNode(true));
+  article.querySelector("h1").textContent = project.title;
+  article.querySelector(".dialogue p").textContent = project.description;
+
   if (project.portrait) {
     const portrait = new Image();
     portrait.className = "story-portrait";
@@ -36,39 +22,43 @@ function renderStory(project) {
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = project.url.includes("taptap") ? "Play on TapTap ↗" : "Play on itch.io ↗";
-    find("footer").append(link);
+    article.querySelector("footer").append(link);
   }
+
+  // A single image doubles as the poster when a video is present.
   const slides = [];
-  if (project.video) slides.push({video:project.video});
+  if (project.video) slides.push({ video: project.video });
   const images = project.images ?? (project.image && !project.video ? [project.image] : []);
-  for (const image of images) slides.push({image});
+  for (const image of images) slides.push({ image });
+
+  const frame = article.querySelector(".footage");
+  if (!slides.length) {
+    frame.setAttribute("aria-label", "Project artwork pending");
+    return;
+  }
+
+  const nextButton = article.querySelector(".next");
+  const hasGallery = slides.length > 1;
   let index = 0;
   let switching = false;
-  function next() {
-    if (switching) return;
-    function advance() {
-      index = (index + 1) % slides.length;
-      draw();
-    }
-    if (!document.startViewTransition || !window.ViewTransition?.prototype.hasOwnProperty("types") ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      advance();
-      return;
-    }
+
+  async function next() {
+    if (switching || !hasGallery) return;
     switching = true;
-    const transition = document.startViewTransition(async () => {
-      advance();
-      prepareSceneTransition(transition);
-      const image = find(".footage img");
-      if (image) await image.decode().catch(() => {});
-    });
-    transition.finished.finally(() => { switching = false; });
+    try {
+      await changeScene(() => {
+        index = (index + 1) % slides.length;
+        const image = draw();
+        // Wait for the incoming image before capturing the new scene.
+        return image?.decode().catch(() => {});
+      });
+    } finally {
+      switching = false;
+    }
   }
+
   function draw() {
-    const frame = find(".footage");
-    frame.replaceChildren();
     const slide = slides[index];
-    if (!slide) { frame.setAttribute("aria-label","Project artwork pending"); return; }
     const item = document.createElement(slide.video ? "video" : "img");
     item.onerror = () => item.remove();
     if (slide.video) {
@@ -81,16 +71,22 @@ function renderStory(project) {
       item.alt = project.title + " screenshot";
       item.src = slide.image;
     }
-    if (!slide.video && slides.length > 1) {
+
+    if (!slide.video && hasGallery) {
       const advance = document.createElement("button");
-      advance.setAttribute("aria-label","Show next image");
+      advance.type = "button";
+      advance.setAttribute("aria-label", "Show next image");
       advance.onclick = next;
       advance.append(item);
-      frame.append(advance);
-    } else frame.append(item);
-    find(".next").hidden = slides.length < 2;
-    find(".next").textContent = (index+1) + " / " + slides.length + "   Next →";
+      frame.replaceChildren(advance);
+    } else {
+      frame.replaceChildren(item);
+    }
+    nextButton.textContent = `${index + 1} / ${slides.length}   Next →`;
+    return slide.video ? null : item;
   }
-  find(".next").onclick = next;
+
+  nextButton.hidden = !hasGallery;
+  nextButton.onclick = next;
   draw();
 }
