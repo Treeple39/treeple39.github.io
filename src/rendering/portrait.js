@@ -1,5 +1,5 @@
 // Frame both the poster and the WebGL camera around the same point on the head.
-function portraitFrame(width, height, framing = {}) {
+const portraitFrame = (width, height, framing = {}) => {
   const aspect = width / height;
   const unit = n => Math.min(1, Math.max(0, n));
   const tall = unit((1.1 - aspect) / .38);
@@ -20,11 +20,10 @@ function portraitFrame(width, height, framing = {}) {
   const x = width * (anchor - (.062 + .055 * tall) * compact);
   const y = height - size * ((framing.below ?? .32) * wide + .365 * middle + .395 * tall);
   return { x, y, size, turn, tall: aspect < 1.08, width: Math.min(width, Math.ceil(x + .53 * size)), height };
-}
+};
 
-function mountMenuPortrait(config, reducedMotion, selection) {
+const mountPortrait = (stage, config, motion, selection) => {
   if (!config?.src) return;
-  const stage = document.querySelector(".water-stage");
   const layer = document.createElement("div");
   layer.id = "portrait";
   layer.hidden = true;
@@ -61,7 +60,7 @@ function mountMenuPortrait(config, reducedMotion, selection) {
   }
 
   function update() {
-    const still = reducedMotion.matches || navigator.connection?.saveData;
+    const still = motion.reduced || navigator.connection?.saveData;
     const usePoster = still && poster.naturalWidth > 0;
     // If the preference changes during loading, keep the still until the
     // live camera can take over at that same pose.
@@ -69,17 +68,17 @@ function mountMenuPortrait(config, reducedMotion, selection) {
     canvas.hidden = !portrait || contextLost || usePoster;
     poster.hidden = !canvas.hidden || !poster.naturalWidth || !(still || contextLost || fallback);
     layer.hidden = canvas.hidden && poster.hidden;
-    portrait?.pause(document.hidden || canvas.hidden || still);
-    if (started || document.hidden || location.protocol === "file:") return;
+    portrait?.pause(motion.paused || canvas.hidden || still);
+    if (started || motion.paused || location.protocol === "file:") return;
     if (still && posterPath && (!poster.complete || usePoster)) return;
     started = true;
     // Do not flash a fully open eye just before the closed-eye entrance.
     // On a slow load keep a usable still and resume in the matching idle pose.
     const posterDelay = setTimeout(() => { fallback = true; update(); }, 650);
-    import("./portrait-scene.js")
+    import(new URL("src/rendering/portrait-scene.js", document.baseURI))
       .then(({ createPortrait }) => createPortrait(canvas, config, selection))
       .then(scene => {
-        scene.resize(frame, !still && !fallback && !document.hidden);
+        scene.resize(frame, !still && !fallback && !motion.paused);
         portrait = scene;
         update();
       })
@@ -112,8 +111,6 @@ function mountMenuPortrait(config, reducedMotion, selection) {
     } else update();
   };
   window.addEventListener("resize", layout);
-  document.addEventListener("visibilitychange", update);
-  reducedMotion.addEventListener("change", update);
   layout();
-  update();
-}
+  motion.subscribe(update);
+};

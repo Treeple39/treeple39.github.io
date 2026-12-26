@@ -1,5 +1,5 @@
 // Use the same two masks for document navigation and in-page media changes.
-function setupSceneTransitions(reducedMotion) {
+const setupSceneTransitions = reducedMotion => {
   const root = document.documentElement;
   const wash = document.createElement("div");
   wash.className = "transition-wash";
@@ -54,4 +54,4 @@ function setupSceneTransitions(reducedMotion) {
     });
     return transition.finished;
   };
-}
+};

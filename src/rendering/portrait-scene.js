@@ -1,5 +1,5 @@
-import * as THREE from "./assets/vendor/three.module.min.js";
-import { GLTFLoader } from "./assets/vendor/GLTFLoader.min.js";
+import * as THREE from "../../assets/vendor/three.module.min.js";
+import { GLTFLoader } from "../../assets/vendor/GLTFLoader.min.js";
 import { stylePortrait } from "./portrait-material.js";
 import { idlePose } from "./portrait-motion.js";
 

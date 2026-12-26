@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three.module.min.js";
+import * as THREE from "../../assets/vendor/three.module.min.js";
 
 const { degToRad: rad, smootherstep: ease } = THREE.MathUtils;
 const rotation = degrees => new THREE.Quaternion().setFromEuler(new THREE.Euler(...degrees.map(rad)));

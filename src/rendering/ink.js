@@ -1,4 +1,4 @@
-function setupInkWaves(buttons, reducedMotion) {
+const setupInkWaves = (buttons, reducedMotion) => {
   const definitions = document.getElementById("wave-filters");
 
   function svg(tag, attributes) {
@@ -83,4 +83,4 @@ function setupInkWaves(buttons, reducedMotion) {
   for (const button of buttons) observer.observe(button);
   reducedMotion.addEventListener("change", syncMotion);
   syncMotion();
-}
+};

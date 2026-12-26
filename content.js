@@ -1,5 +1,6 @@
 // 这是站点唯一需要频繁编辑的内容文件。换成真实经历后，界面会自动更新。
 // 可选 images: ["图片路径", ...]；portrait: "透明立绘路径"。视频优先，随后按顺序浏览图片。
+// 如需自定义顺序，使用 media 数组代替 image、images 和 video，示例见 README。
 window.PORTFOLIO = {
   menuPortrait: {
     src: "assets/models/tree-h80.glb",

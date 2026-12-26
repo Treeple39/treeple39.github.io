@@ -1,7 +1,7 @@
-import * as THREE from "./assets/vendor/three.module.min.js";
+import * as THREE from "../../assets/vendor/three.module.min.js";
 import { waterRamp, waterColours } from "./water-ramp.js";
 
-export function drawSea(canvas, reducedMotion) {
+export function drawSea(canvas, motion) {
   const renderer = new THREE.WebGLRenderer({
     canvas, alpha: true, antialias: false, powerPreference: "low-power"
   });
@@ -72,7 +72,7 @@ export function drawSea(canvas, reducedMotion) {
 
   function refresh() {
     cancelAnimationFrame(frame);
-    if (document.hidden) return;
+    if (motion.paused) return;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
@@ -84,11 +84,9 @@ export function drawSea(canvas, reducedMotion) {
     }
     uniforms.aspect.value = width / height;
     renderer.render(scene, camera);
-    if (!reducedMotion.matches) frame = requestAnimationFrame(paint);
+    if (!motion.reduced) frame = requestAnimationFrame(paint);
   }
 
   window.addEventListener("resize", refresh);
-  document.addEventListener("visibilitychange", refresh);
-  reducedMotion.addEventListener("change", refresh);
-  refresh();
+  motion.subscribe(refresh);
 }

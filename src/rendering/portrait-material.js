@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three.module.min.js";
+import * as THREE from "../../assets/vendor/three.module.min.js";
 import { waterRamp, waterColours } from "./water-ramp.js";
 
 // Name matching is a default for VRoid exports. Other GLBs can assign roles by material name.

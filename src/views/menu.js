@@ -1,4 +1,4 @@
-function renderMenu(projects, reducedMotion) {
+const renderMenu = (projects, reducedMotion, projectHref) => {
   const list = document.getElementById("list");
   const template = document.getElementById("menu-option");
   const guide = document.getElementById("guide-title");
@@ -12,7 +12,7 @@ function renderMenu(projects, reducedMotion) {
     selected = index;
     const project = projects[index];
     guide.textContent = project.guideTitle;
-    confirm.href = "?project=" + encodeURIComponent(project.id);
+    confirm.href = projectHref(project.id);
 
     const tip = 55 + Math.random() * 6;
     const shoulder = 84 + Math.random() * 4;
@@ -60,4 +60,4 @@ function renderMenu(projects, reducedMotion) {
   // The previous document can be restored from the back-forward cache.
   window.addEventListener("pageshow", () => { entering = false; });
   return () => selected / Math.max(1, buttons.length - 1);
-}
+};
